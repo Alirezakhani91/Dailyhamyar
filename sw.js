@@ -1,4 +1,4 @@
-const CACHE='hamyar-zero-6951765c93291ad36e1b',SHELL=["./index.html","./account.css","./dashboard.js","./account-login-v2.mjs","./account-crypto.mjs","./account-config.mjs","./manifest.webmanifest","./192.png","./512.png","./Vazirmatn.woff2"];
+const CACHE='hamyar-zero-b55a90b450ee09e4998c',SHELL=["./index.html","./account.css","./dashboard-mtd.js","./account-login-v2.mjs","./account-crypto.mjs","./account-config.mjs","./manifest.webmanifest","./192.png","./512.png","./Vazirmatn.woff2"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hamyar-zero-')&&k!==CACHE).map(k=>caches.delete(k))))])));
 self.addEventListener('fetch',e=>{

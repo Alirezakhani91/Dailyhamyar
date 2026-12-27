@@ -143,7 +143,7 @@ function dashboard(data,group=-1){
       <p>${num(r.week_days)} روز ثبت شده</p>
       ${r.observed?`خالص روزهای ثبت‌شده ${money(r.observed.net)} · ${num(r.observed.qty)} واحد`:'فروش این هفته در دسترس نیست'}</section>
       <p>داده کافی برای مقایسه یا پیشنهاد اقدام نداریم. روزهای ثبت‌نشده صفر محسوب نمی‌شوند.</p>`+nearbyPanel(data.nearby)
-    return
+    addRefresh();return
   }
   const opened=[...view.querySelectorAll('details[open]')].map(d=>d.id)
   const state=(p,k)=>progress.find(([code,kind])=>code===p&&kind===k)?.[2]
@@ -181,6 +181,9 @@ function dashboard(data,group=-1){
     dashboard(data,Number(b.dataset.group))
     const el=document.querySelector('#p2');el.open=true;el.scrollIntoView()
   })
+  addRefresh();
+}
+function addRefresh(){
   const bar=document.createElement('div')
   bar.className='line zero-actions'
   const refresh=document.createElement('button');refresh.textContent='بررسی گزارش جدید';refresh.onclick=()=>window.zeroRefresh()

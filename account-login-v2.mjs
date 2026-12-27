@@ -131,8 +131,7 @@ function render(data,status){
 }
 window.zeroRefresh=()=>run(()=>refreshLink(generation));
 exit.onclick=lock;
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(!locked||busy))lock()});
-window.addEventListener('pagehide',()=>{if(!locked||busy)lock()});
+// A tab switch or backgrounding is not a logout. Keys remain only in this page's memory.
 window.addEventListener('hashchange',()=>{if(captureLink()&&db)lock()});
 try{
  if(!crypto.subtle||!window.isSecureContext)throw Error('سامانه را از آدرس HTTPS یا localhost باز کنید.');

@@ -34,7 +34,7 @@ export function renderFees(data){
  const fee=data?.monthlyFees;if(!fee||fee.v!==1||fee.store!==data.report?.store_code||fee.currency!=='IRR'||!Array.isArray(fee.periods)||!fee.periods.every(p=>monthOK(p.month)&&Array.isArray(p.rows)&&p.rows.every(r=>statuses.includes(r.status)&&Array.isArray(r.values)&&r.values.length===28)))return;
  const view=document.querySelector('#view');view.querySelector('#fee-panel')?.remove();
  const panel=document.createElement('details');panel.id='fee-panel';panel.className='panel fee-panel';
- panel.innerHTML='<summary><span class="vector fee-icon" aria-hidden="true">﷼</span><span class="paneltext"><b>حق‌الزحمه ماهیانه</b><small>صورت‌حساب، کسورات، اقساط و سوابق مالی</small></span><span class="arrow">‹</span></summary><div class="inside fee-inner"></div>';
+ panel.innerHTML='<summary><span class="vector fee-icon" aria-hidden="true">ریال</span><span class="paneltext"><b>حق‌الزحمه ماهیانه</b></span><span class="arrow">‹</span></summary><div class="inside fee-inner"></div>';
  view.prepend(panel);const inner=panel.querySelector('.fee-inner');
  if(!fee.periods.length){inner.innerHTML='<p>هنوز صورت‌حساب ماهانه ثبت نشده است.</p>';return;}
  inner.innerHTML='<div class="fee-toolbar"><label>انتخاب ماه<select id="fee-month">'+fee.periods.map(p=>'<option value="'+esc(p.month)+'">'+monthName(p.month)+'</option>').join('')+'</select></label><button id="fee-print" type="button">چاپ / PDF</button></div><div class="fee-content"></div>';

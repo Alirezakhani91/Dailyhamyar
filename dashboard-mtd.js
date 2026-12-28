@@ -128,17 +128,42 @@ function styleDailyPanels(){
     card.insertAdjacentHTML('afterbegin',`<span class="mapPin">${dailyArt('nearby')}</span>`)
   })
 }
+// Compact overview; the existing calculations and detailed category/product views stay intact.
+function overviewPair(d,unit,mtd){
+  const [now,base,delta,pct]=d[unit]
+  const color=delta>0?'gain':delta<0?'decline':''
+  const percent=base>0&&delta!=null&&pct!=null?'<bdi dir="ltr">'+(pct>0?'+':'')+num(pct)+'٪</bdi>':'نامشخص'
+  const bars=dailyBars(now,base,delta)
+  const title=unit==='irr'?(mtd?'فروش از ابتدای ماه':'میانگین فروش روزانه'):(mtd?'فروش تعدادی تجمعی':'فروش تعدادی روزانه')
+  return `<div class="dailyMetric overviewMetric ${color}">
+    <div class="overview-title"><h2>${title}</h2>${color?'<span class="overview-trend">'+(delta>0?'رشد':'افت')+'</span>':''}</div>
+    <strong class="dailyKpi">${dailyValue(now,unit,true)}</strong>
+    <div class="overview-bars">${bars[0]||''}
+      <div class="dailyRow"><span>${mtd?'دوره هم‌شمار ماه قبل':'میانگین گذشته'}</span><b>${dailyValue(base,unit)}</b></div>${bars[1]||''}
+    </div>
+    <div class="overview-change">
+      <div><span>تغییر</span><strong>${percent}</strong></div>
+      <div><span>${mtd?'اختلاف تجمعی':'اختلاف روزانه'}</span><strong>${dailyValue(delta,unit,false,true)}</strong></div>
+    </div>
+    <details class="dailyExact overview-exact"><summary>مقادیر دقیق</summary>
+      ${(mtd?['ماه جاری','ماه قبل','اختلاف']:['این هفته','گذشته','اختلاف']).map((label,i)=>`<div>${label} · ${dailyValue(d[unit][i],unit,false,i===2,true)}</div>`).join('')}
+    </details>
+  </div>`
+}
 function dailyHeader(r){
   const s=r.store,d=s.daily,mtd=r.comparison==="mtd",main=mtd?periodMetric(d,r.period_days,s):d
-  return `<h2 class="dailyHeading">${mtd?"فروش از ابتدای ماه":"میانگین فروش روزانه"}</h2>
-    ${mtd?`<p>دوره معادل ماه قبل: ${esc(r.reference[0])} تا ${esc(r.reference[1])} · ${num(r.period_days)} روز هم‌شمار</p>${r.source_latest>r.week_end?`<p>آخرین روز منبع ${esc(r.source_latest)} است؛ برای مقایسه هم‌شمار، روزهای مازاد ماه بلندتر لحاظ نشده‌اند.</p>`:""}`:""}
-    <div class="dailySummary"><div class="salesSpot"><span class="shopArt">${dailyArt('sales')}</span>${dailyPair(main,'irr',mtd)}</div>${dailyPair(main,'qty',mtd)}
-      <section><strong>جمع فروش خالص ${mtd?"بازه جاری":"هفته"} · ${dailyValue(s.actual_irr,'irr')}</strong>
+  return `<div class="dailySummary compact-summary">
+    <div class="salesSpot">${overviewPair(main,'irr',mtd)}</div>
+    ${overviewPair(main,'qty',mtd)}
+    ${mtd&&r.source_latest>r.week_end?`<p class="overview-warning">آخرین داده: ${esc(r.source_latest)}؛ مقایسه هم‌شمار تا ${esc(r.week_end)}.</p>`:""}
+    <details class="overview-basis"><summary>جزئیات مقایسه</summary>
+      ${mtd?`<p>دوره معادل ماه قبل: ${esc(r.reference[0])} تا ${esc(r.reference[1])} · ${num(r.period_days)} روز هم‌شمار</p>`:""}
+      <p>جمع فروش خالص بدون مالیات · ${dailyValue(s.actual_irr,'irr',false,false,true)}</p>
       <p>${signal(d)}</p>
-      <details class="dailyExact"><summary>مبنای مقایسه و فروش دقیق</summary>
-      <b>بدون مالیات · ${dailyValue(s.actual_irr,'irr',false,false,true)}</b>
-      ${mtd?`<p>میانگین روزانه جاری: ${dailyValue(d.irr[0],'irr')} · ماه قبل: ${dailyValue(d.irr[1],'irr')}</p><p>میانگین تعداد روزانه جاری: ${dailyValue(d.qty[0],'qty')} · ماه قبل: ${dailyValue(d.qty[1],'qty')}</p>`:`<p>سابقه ${num(r.history_days)} روز · ${num(d.regular)} عادی و ${num(d.voucher)} کالابرگی فرضی</p><p>این هفته · ${num(7-r.voucher_days)} روز عادی و ${num(r.voucher_days)} روز کالابرگی فرضی</p>`}
-      <small>فقط روزهای ثبت‌شده محاسبه شده‌اند. تغییرها علت قطعی را نشان نمی‌دهند.</small></details></section></div>
+      ${mtd?`<p>میانگین روزانه جاری: ${dailyValue(d.irr[0],'irr')} · ماه قبل: ${dailyValue(d.irr[1],'irr')}</p><p>میانگین تعداد روزانه جاری: ${dailyValue(d.qty[0],'qty')} · ماه قبل: ${dailyValue(d.qty[1],'qty')}</p>`:`<p>سابقه ${num(r.history_days)} روز · ${num(d.regular)} عادی و ${num(d.voucher)} کالابرگی فرضی</p><p>این هفته · ${num(7-r.voucher_days)} روز عادی و ${num(r.voucher_days)} کالابرگی فرضی</p>`}
+      <p>فقط روزهای ثبت‌شده محاسبه شده‌اند. تغییرها علت قطعی را نشان نمی‌دهند.</p>
+    </details>
+  </div>
     ${panel(1,num(r.categories.length)+' گروه · نوار خاکستری مبنای گذشته است',r.categories.map((c,i)=>
       `<div class="group ${c.daily.irr[2]>0?'up':c.daily.irr[2]<0?'down':'flat'}"><b>${esc(c.category_name)}</b>${dailyBlock(c.daily,false,mtd,c)}
        <button data-group="${i}">بررسی گروه</button></div>`).join(''))}`
@@ -147,13 +172,12 @@ function dashboard(data,group=-1){
   const {report:r,progress,reasons,version}=data,s=r.store,mtd=r.comparison==="mtd"
   names[5]=mtd?"مأموریت‌های بهبود ماه":"مأموریت این هفته"
   if(r.limited){
-    view.innerHTML=`<h2>${esc(r.store_name)} · ${esc(r.store_code)}</h2>
-      <section class="hero">${esc(r.week_start)} تا ${esc(r.week_end)}
+    view.innerHTML=`<section class="hero">${esc(r.week_start)} تا ${esc(r.week_end)}
       <p>${num(r.week_days)} روز ثبت شده ${mtd?`از ${num(r.period_days)} روز · دوره قبل ${num(r.history_days)} روز`:""}</p>
       ${mtd?`<p>ماه قبل: ${esc(r.reference[0])} تا ${esc(r.reference[1])}</p>`:""}
       ${r.observed?`خالص روزهای ثبت‌شده ${money(r.observed.net)} · ${num(r.observed.qty)} واحد`:'فروش این دوره در دسترس نیست'}</section>
       <p>داده کافی برای مقایسه یا پیشنهاد اقدام نداریم. روزهای ثبت‌نشده صفر محسوب نمی‌شوند.</p>`+nearbyPanel(data.nearby)
-    window.renderFees?.(data);addRefresh();return
+    window.renderFees?.(data);addRefresh(r,data);return
   }
   const opened=[...view.querySelectorAll('details[open]')].map(d=>d.id)
   const state=(p,k)=>progress.find(([code,kind])=>code===p&&kind===k)?.[2]
@@ -169,8 +193,7 @@ function dashboard(data,group=-1){
     ${golden?'':`<p class="loss">فاصله ${money(p.gap_irr)}</p>`}`}
 </article>`).join('')
   }
-  view.innerHTML=`<small>${esc(s.store_name)} · ${esc(s.store_code)} · ${esc(r.week_start)} تا ${esc(r.week_end)}</small>
-  ${daily?dailyHeader(r):`  <h2>عملکرد هفته اخیر</h2><section class="hero">${hero}<small>فروش خالص بدون مالیات</small>
+  view.innerHTML=`${daily?dailyHeader(r):`  <h2>عملکرد هفته اخیر</h2><section class="hero">${hero}<small>فروش خالص بدون مالیات</small>
   <div class="amount">${money(s.actual_irr)}</div><p>مبنای تاریخی ${money(s.expected_irr)} · ${pct(s.change_irr_pct)}</p></section>
   <section class="opportunity">${opp}<h3>فاصله تا مبنای تاریخی</h3><b>${money(r.opportunity_irr)}</b><p>${esc(r.warning)}</p></section>
   ${panel(0,num(s.actual_qty)+' واحد','مبنای تاریخی '+num(s.expected_qty)+' · '+pct(s.change_qty_pct))}
@@ -186,19 +209,34 @@ function dashboard(data,group=-1){
   ${nearbyPanel(data.nearby)}
   <small>${daily?(mtd?'اولویت اقدام با بیشترین افت تجمعی مبلغ فروش است. روزهای بدون داده صفر نیستند.':'اولویت اقدام با بیشترین افت مبلغ روزانه است. روزهای بدون داده صفر نیستند.'):'پوشش فهرست کالاها و کامل بودن روزها در منبع تأیید نشده است.'}</small>`
   if(daily)styleDailyPanels()
-  opened.forEach(id=>{const panel=document.getElementById(id);if(panel)panel.open=true})
   view.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{
     dashboard(data,Number(b.dataset.group))
     const el=document.querySelector('#p2');el.open=true;el.scrollIntoView()
   })
-  window.renderFees?.(data);addRefresh();
+  window.renderFees?.(data);
+  opened.forEach(id=>{const panel=document.getElementById(id);if(panel)panel.open=true})
+  addRefresh(r,data);
 }
-function addRefresh(){
+function addRefresh(r,data){
   const bar=document.createElement('div')
-  bar.className='line zero-actions'
-  const refresh=document.createElement('button');refresh.textContent='بررسی گزارش جدید';refresh.onclick=()=>window.zeroRefresh()
-  const status=document.createElement('small');status.textContent=window.zeroStatus||'گزارش آماده‌شده'
-  bar.append(status,refresh);view.prepend(bar)
+  bar.className='overview-store'
+  const text=document.createElement('div');text.className='overview-store-text'
+  let name=String(r.store_name??r.store?.store_name??'فروشگاه').trim()
+  const code=String(r.store_code??r.store?.store_code??'')
+  // Only strip the redundant standard prefix; preserve arbitrary branch names.
+  if(code&&name.startsWith('فروشگاه '+code))name=name.slice(('فروشگاه '+code).length).replace(/^\s*[-–·:،]\s*/,'').trim()||'فروشگاه'
+  const title=document.createElement('strong');title.textContent=name
+  const meta=document.createElement('div');meta.className='overview-store-meta'
+  const badge=document.createElement('bdi');badge.className='overview-code';badge.textContent=code
+  const range=document.createElement('span');range.textContent=r.week_start+' تا '+r.week_end
+  meta.append(badge,range);text.append(title,meta)
+  const refresh=document.createElement('button');refresh.className='overview-refresh';refresh.type='button';refresh.textContent='↻';refresh.setAttribute('aria-label','بررسی گزارش جدید');refresh.title='بررسی گزارش جدید';refresh.onclick=()=>window.zeroRefresh()
+  const status=String(window.zeroStatus||'')
+  if(status.includes('آفلاین')||status.includes('ذخیره‌شده')||data.synthetic!==false){
+    const note=document.createElement('div');note.className='overview-status'
+    note.textContent=data.synthetic!==false?'داده آزمایشی':'نسخه آفلاین';text.append(note)
+  }
+  bar.append(text,refresh);view.prepend(bar)
 }
 
 window.renderReport=dashboard;

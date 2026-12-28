@@ -165,3 +165,62 @@ body{overflow-wrap:anywhere}button,select{min-height:44px}button{flex:none}form 
 /* Monthly remuneration, same local font and palette as the existing dashboard. */
 .fee-panel{border-color:#ad7782}.fee-icon{font-size:27px;font-weight:900}.fee-toolbar{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin:5px 0 14px}.fee-toolbar label{font-size:13px;font-weight:800}.fee-toolbar select{margin:4px 0 0}.fee-toolbar button{min-height:44px;font-size:12px;color:#78101e}.fee-hero{background:linear-gradient(125deg,#550a15,#8d1829);border-radius:15px;color:white;padding:18px;display:grid;gap:9px}.fee-hero small{color:#f4d5dc}.fee-hero>span{font-size:13px}.fee-hero strong{font-size:clamp(20px,5.5vw,29px);line-height:1.55}.fee-badge{display:inline-block;background:#ece9ec;color:#4b4750;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700}.fee-paid{background:#e5f2e9;color:#17693b}.fee-installment{background:#fff1d2;color:#8b5a09}.fee-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.fee-tile{padding:10px;border:1px solid #e1dade;border-radius:11px;background:#faf9fa;display:grid;gap:8px;min-width:0}.fee-tile strong{font-size:clamp(12px,3.8vw,16px);font-weight:850;overflow-wrap:anywhere}.fee-record{border:1px solid #e0dadd;border-radius:13px;padding:10px;margin:12px 0}.fee-record h4{display:flex;align-items:center;justify-content:space-between;margin:5px 0 12px;color:#78101e}.fee-line{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;border-bottom:1px solid #eee;padding:10px 0;font-size:12px}.fee-line bdi{font-weight:750;text-align:left;overflow-wrap:anywhere;direction:rtl}.fee-line span{min-width:0}.fee-note{font-size:11px;color:#6b5b60;line-height:1.9}.fee-negative{color:#a7192b}.fee-summary{background:#f5f2f3;padding:10px;border-radius:10px}.fee-details{margin:8px 0;border:1px solid #e1dade;border-radius:9px;padding:10px;font-size:13px}.fee-details summary{color:#78101e;font-weight:800}.fee-scroll{overflow:auto}.fee-history table{border-collapse:collapse;font-size:11px;width:100%;margin-top:9px;white-space:nowrap}.fee-history th,.fee-history td{padding:8px 5px;text-align:right;border-bottom:1px solid #e1dade}.fee-empty{background:#f4f1f3;padding:12px;border-radius:12px}.fee-empty h3{margin:0;color:#78101e}
 @media print{body.fee-print-mode{background:white!important}body.fee-print-mode header,body.fee-print-mode footer,body.fee-print-mode .pilot-note,body.fee-print-mode #notice,body.fee-print-mode #view>*:not(#fee-panel),body.fee-print-mode .fee-toolbar{display:none!important}body.fee-print-mode main{max-width:none;padding:0}body.fee-print-mode #fee-panel{border:0;box-shadow:none;overflow:visible;margin:0}body.fee-print-mode .fee-hero{background:white;color:#111;border:1px solid #bbb;print-color-adjust:exact}body.fee-print-mode .fee-hero small{color:#333}body.fee-print-mode .fee-record{break-inside:auto}body.fee-print-mode .fee-line,body.fee-print-mode .fee-tile{break-inside:avoid}}
+
+/* Compact franchise overview: essential identity, one financial action, two sales cards.
+   Scoped to signed-in dashboard; sign-in, analyst portal, financial detail and calculations untouched. */
+body:not(.auth-mode){background:#f1eef0}
+body:not(.auth-mode) header{padding:10px 16px;border-bottom:0;background:linear-gradient(112deg,#65091e,#921d39);box-shadow:none}
+body:not(.auth-mode) header .line{max-width:528px;flex-wrap:nowrap}
+body:not(.auth-mode) header h1{font-size:18px;font-weight:900;line-height:1.5}
+body:not(.auth-mode) header #exit{min-height:44px;padding:8px 15px;border:1px solid #ffffff50;background:#ffffff14;color:#fff;border-radius:12px;font-size:13px;font-weight:750}
+body:not(.auth-mode) main{padding:8px 12px 14px;max-width:560px}
+body:not(.auth-mode) .pilot-note{display:none}
+body:not(.auth-mode) #notice:empty{display:none}
+body:not(.auth-mode) #notice:not(:empty){margin:0 0 6px;padding:10px;font-size:13px}
+.overview-store{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #e6dce1;border-radius:15px;padding:10px 12px;margin:0 0 6px;min-width:0}
+.overview-store-text{display:grid;min-width:0;gap:3px}
+.overview-store-text>strong{font-size:16px;line-height:1.6;font-weight:900;color:#2d2229;overflow-wrap:anywhere}
+.overview-store-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:#62545b;font-size:13px;line-height:1.6;font-weight:600}
+.overview-code{background:#f7ecf0;color:#831931;border-radius:7px;padding:2px 6px;font-size:13px;font-weight:800}
+.overview-refresh{width:44px;height:44px;min-height:44px;flex:0 0 44px;border:1px solid #e4d3db;color:#801b35;background:#f8edf1;border-radius:12px;font-family:Tahoma,sans-serif;font-size:28px;line-height:1;padding:0}
+.overview-status{font-size:13px;font-weight:700;color:#9b5b13}
+#fee-panel{margin:0 0 6px;border:1px solid #e0c3cd;border-radius:15px;box-shadow:none}
+#fee-panel>summary{min-height:58px;padding:9px 12px;gap:10px;background:linear-gradient(95deg,#fff,#fbf0f3)}
+#fee-panel>summary .paneltext b{font-size:16px;font-weight:900;color:#78101e}
+#fee-panel>summary .fee-icon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;color:#fff;background:#801b35;border:0;font-size:14px}
+#fee-panel>summary .arrow{font-size:24px;color:#78101e}
+#fee-panel:not([open]) .inside{display:none}
+.compact-summary{display:grid;gap:6px;margin:0 0 6px}
+.compact-summary .salesSpot,.compact-summary>.overviewMetric{margin:0;min-width:0}
+.compact-summary .overviewMetric{margin:0;padding:15px;border:0;border-radius:17px;box-shadow:none;min-width:0}
+.compact-summary .salesSpot .overviewMetric{color:white;background:radial-gradient(ellipse at 2% 5%,#b72a4c,transparent 58%),linear-gradient(140deg,#8b1638,#530a21);box-shadow:none}
+.overview-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.overview-title h2{font-size:17px;font-weight:900;line-height:1.55;margin:0}
+.overview-trend{font-size:13px;font-weight:800;white-space:nowrap;color:var(--trend);background:#f1e8ec;border-radius:9px;padding:4px 10px}
+.overviewMetric.gain .overview-trend{background:#e2f5e9;color:#167342}.overviewMetric.decline .overview-trend{background:#ffe5e9;color:#9e193b}
+.salesSpot .overview-title h2{color:#fff}
+.salesSpot .overviewMetric .dailyKpi{font-size:clamp(35px,10.4vw,48px);line-height:1.45;margin:4px 0 8px;gap:6px;color:white}
+.overviewMetric .dailyKpi span{font-size:14px;font-weight:750;letter-spacing:0}
+.overviewMetric .dailyKpi{font-size:clamp(30px,8vw,40px);margin:2px 0 6px}
+.overview-bars>svg{display:block;width:100%;height:8px;border-radius:8px;background:#e9e3e7;margin:5px 0}
+.salesSpot .overview-bars>svg{background:#ffffff24}.overview-bars .base{fill:#b5a9b0}.overview-bars .current{fill:var(--trend)}.salesSpot .overview-bars .base{fill:#e2cbd5}
+.overview-bars .dailyRow{margin-top:5px;line-height:1.65;font-size:13px}
+.overview-bars .dailyRow b{font-size:14px}
+.overview-change{display:grid;grid-template-columns:0.72fr 1.28fr;gap:6px;margin-top:8px}
+.overview-change>div{border:1px solid #ede5e9;border-radius:11px;padding:7px 9px;background:#f7f3f5;min-width:0;display:grid;gap:2px}
+.overview-change>div>span{font-size:13px;color:#6b5b64}
+.overview-change strong{font-size:16px;font-weight:900;line-height:1.7;color:var(--trend);overflow-wrap:anywhere}
+.salesSpot .overview-change>div{background:#41081f55;border-color:#ffffff20}
+.salesSpot .overview-change>div>span{color:#f4d8e3}
+.salesSpot .overviewMetric.gain .overview-change strong{color:#8fffc1}
+.salesSpot .overviewMetric.decline .overview-change strong{color:#ffc2cb}
+.salesSpot .overview-change strong{color:#fff}
+.compact-summary .overview-exact{margin:4px 0 0;font-size:13px}
+.compact-summary .overview-exact summary{min-height:32px;padding:5px 0;font-size:13px}
+.compact-summary .overview-basis{margin:0;background:white;border:1px solid #e4dce1;border-radius:12px;padding:7px 12px;font-size:13px;line-height:1.8}
+.compact-summary .overview-basis summary{font-weight:750;color:#78101e;padding:3px 0}
+.overview-warning{border:1px solid #dcc49c;background:#fff6e3;border-radius:11px;padding:8px;font-size:13px;color:#765016;margin:0}
+.compact-summary+.dailyPanel{margin-top:6px}
+body:not(.auth-mode) #view>.dailyPanel{margin-bottom:6px;margin-top:6px;box-shadow:none}
+@media(max-width:360px){body:not(.auth-mode) main{padding:6px 8px 12px}.overview-store{padding:8px 10px}.overview-store-text>strong{font-size:15px}.overview-store-meta{font-size:12px}.compact-summary .overviewMetric{padding:12px}.overview-change strong{font-size:14px}.overview-title h2{font-size:16px}}
+@media print{body.fee-print-mode #view>.overview-store{display:none!important}}

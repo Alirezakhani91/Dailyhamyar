@@ -1,0 +1,2 @@
+export const INBOX="Alirezakhani91/--HAMYAR-INBOX";
+export const KEY={"kty":"RSA","n":"l4xVn4zAAqJEBMc5q4wD1Wg-TsxQrYTZWYRQAt-v62KCbJYl17dU4qia8OnFO8oYE1wyEyst4vfPwkU8p8hGPaVSiXs8_BLdQcS_5Vxmkra_NKYuRZYFrpl4tL2GpBd5h0uzXj7SPSQ9b2ynCeSA1ZxzZpO_Rn5UV_NAFxuEUWxkkLFxLdCj5dFmAdKbmui5Rvr7EOUbo8YmdmKto9v34LP3_--L2_t9Ly_AdEaZpQHFiKg7FbDcDq6QenB6NCPiQLryLWdFdKfOWR9-bpyq_F38AvcwFYTqfpH-ryy8xbDPMFz-uW89kqO5GFe4HL1uyiF9GXTTLYk9eRYmd4vicQ","e":"AQAB"};

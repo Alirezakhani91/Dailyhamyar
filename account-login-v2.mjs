@@ -1,3 +1,5 @@
+import {renderFees} from './fee-view.mjs';
+window.renderFees=renderFees;
 import {importPublisher,accessId,accessKey,openAccessEnvelope} from './account-crypto.mjs';
 import {PUBLISHER} from './account-config.mjs';
 const view=document.querySelector('#view'),notice=document.querySelector('#notice'),exit=document.querySelector('#exit');

@@ -153,7 +153,7 @@ function dashboard(data,group=-1){
       ${mtd?`<p>ماه قبل: ${esc(r.reference[0])} تا ${esc(r.reference[1])}</p>`:""}
       ${r.observed?`خالص روزهای ثبت‌شده ${money(r.observed.net)} · ${num(r.observed.qty)} واحد`:'فروش این دوره در دسترس نیست'}</section>
       <p>داده کافی برای مقایسه یا پیشنهاد اقدام نداریم. روزهای ثبت‌نشده صفر محسوب نمی‌شوند.</p>`+nearbyPanel(data.nearby)
-    addRefresh();return
+    window.renderFees?.(data);addRefresh();return
   }
   const opened=[...view.querySelectorAll('details[open]')].map(d=>d.id)
   const state=(p,k)=>progress.find(([code,kind])=>code===p&&kind===k)?.[2]
@@ -191,7 +191,7 @@ function dashboard(data,group=-1){
     dashboard(data,Number(b.dataset.group))
     const el=document.querySelector('#p2');el.open=true;el.scrollIntoView()
   })
-  addRefresh();
+  window.renderFees?.(data);addRefresh();
 }
 function addRefresh(){
   const bar=document.createElement('div')

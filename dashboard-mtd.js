@@ -135,9 +135,6 @@ function styleDailyPanels(){
   view.querySelectorAll('#p4 article:not(.compact-product)').forEach((card,i)=>{
     card.insertAdjacentHTML('afterbegin',`<span class="goldRank">${dailyArt('p4')}رتبه ${num(i+1)}</span>`)
   })
-  view.querySelectorAll('#p5 article').forEach((card,i)=>{
-    card.insertAdjacentHTML('afterbegin',`<span class="missionStep">${num(i+1)}</span>`)
-  })
   view.querySelectorAll('#nearby article').forEach(card=>{
     card.insertAdjacentHTML('afterbegin',`<span class="mapPin">${dailyArt('nearby')}</span>`)
   })
@@ -183,7 +180,6 @@ function dailyHeader(r){
 }
 function dashboard(data,group=-1){
   const {report:r,progress,reasons,version}=data,s=r.store,mtd=r.comparison==="mtd"
-  names[5]=mtd?"مأموریت‌های بهبود ماه":"مأموریت این هفته"
   if(r.limited){
     view.innerHTML=`<section class="hero">${esc(r.week_start)} تا ${esc(r.week_end)}
       <p>${num(r.week_days)} روز ثبت شده ${mtd?`از ${num(r.period_days)} روز · دوره قبل ${num(r.history_days)} روز`:""}</p>
@@ -216,8 +212,6 @@ function dashboard(data,group=-1){
   ${panel(2,group<0?'تا ۵ کالا در کل فروشگاه':esc(r.categories[group].category_name),(group<0?'':'<button data-group="-1">همه گروه‌ها</button>')+products(critical))}
   ${panel(3,num(r.forgotten_candidate_count)+' مورد · فروش صفر لزوماً اتمام موجودی نیست',products(r.forgotten,false,true)||(daily?'کالایی با فروش ثبت‌شده صفر در دوره مقایسه پیدا نشد.':''))}
   ${panel(4,'تا ۲۰ کالا با بیشترین فروش منتخب',products(r.golden,true))}
-  ${panel(5,daily&&!r.missions.length?'افت قابل تأیید برای اقدام نداریم':num(r.missions.length)+' پیشنهاد برای بررسی',r.missions.map(m=>`<article class="product"><b>${esc(m.product_name)}</b><p>${esc(m.suggestion)}</p>
-</article>`).join(''))}
   ${nearbyPanel(data.nearby)}
   <small>${daily?(mtd?'اولویت اقدام با بیشترین افت تجمعی مبلغ فروش است. روزهای بدون داده صفر نیستند.':'اولویت اقدام با بیشترین افت مبلغ روزانه است. روزهای بدون داده صفر نیستند.'):'پوشش فهرست کالاها و کامل بودن روزها در منبع تأیید نشده است.'}</small>`
   if(daily)styleDailyPanels()

@@ -35,7 +35,10 @@ export function renderFees(data){
  const view=document.querySelector('#view');view.querySelector('#fee-panel')?.remove();
  const panel=document.createElement('details');panel.id='fee-panel';panel.className='panel fee-panel';
  panel.innerHTML='<summary><span class="vector fee-icon" aria-hidden="true">ریال</span><span class="paneltext"><b>حق‌الزحمه ماهیانه</b></span><span class="arrow">‹</span></summary><div class="inside fee-inner"></div>';
- view.prepend(panel);const inner=panel.querySelector('.fee-inner');
+ // Last dashboard option, before the existing explanatory footnote when present.
+ const footnote=view.lastElementChild?.matches('small')?view.lastElementChild:null;
+ if(footnote)view.insertBefore(panel,footnote);else view.append(panel);
+ const inner=panel.querySelector('.fee-inner');
  if(!fee.periods.length){inner.innerHTML='<p>هنوز صورت‌حساب ماهانه ثبت نشده است.</p>';return;}
  inner.innerHTML='<div class="fee-toolbar"><label>انتخاب ماه<select id="fee-month">'+fee.periods.map(p=>'<option value="'+esc(p.month)+'">'+monthName(p.month)+'</option>').join('')+'</select></label><button id="fee-print" type="button">چاپ / PDF</button></div><div class="fee-content"></div>';
  const select=inner.querySelector('#fee-month'),body=inner.querySelector('.fee-content'),print=inner.querySelector('#fee-print');

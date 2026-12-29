@@ -336,3 +336,32 @@ body:not(.auth-mode) #view>.dailyPanel{margin-bottom:6px;margin-top:6px;box-shad
 .compact-summary>.overviewMetric .overview-title h2,.compact-summary>.overviewMetric .overview-exact summary{color:var(--overview-ink)}
 .compact-summary>.overviewMetric .overview-change>div{background:#ffffff80;border-color:var(--overview-line)}
 .compact-summary>.overviewMetric .overview-bars>svg{background:#ffffff9c}
+
+/* Financial navigation card: same compact section dimensions, distinct midnight/champagne palette. */
+#fee-panel{margin:6px 0;border:1px solid #293849;border-radius:17px;box-shadow:none;background:#fff}
+#fee-panel>summary{
+  min-height:66px;padding:18px 14px;gap:12px;
+  background:radial-gradient(ellipse at 4% 0%,#394d61,transparent 70%),linear-gradient(120deg,#26394d,#142538);
+  color:#fff;position:relative
+}
+#fee-panel>summary .paneltext b{font-size:18px;line-height:1.55;font-weight:900;color:#fff}
+#fee-panel>summary .fee-icon{
+  width:49px;height:49px;flex:0 0 49px;border-radius:13px;
+  background:linear-gradient(145deg,#fff1ce,#d9af66);color:#403015;
+  border:1px solid #e8c88c;font-size:15px;font-weight:900;
+  box-shadow:0 2px 6px #00000029
+}
+#fee-panel>summary .arrow{font-size:24px;color:#f5d399}
+#fee-panel[open]>summary{border-bottom:1px solid #293849}
+#fee-panel>summary:focus-visible{outline:2px solid #e8c88c;outline-offset:-4px}
+@media(max-width:350px){
+  #fee-panel>summary{gap:8px}
+  #fee-panel>summary .fee-icon{width:40px;height:40px;flex-basis:40px;font-size:14px}
+}
+@media print{
+  body.fee-print-mode #fee-panel{border:0;box-shadow:none;margin:0}
+  body.fee-print-mode #fee-panel>summary{background:white;color:#111;border-bottom:1px solid #ccc}
+  body.fee-print-mode #fee-panel>summary .paneltext b{color:#111}
+  body.fee-print-mode #fee-panel>summary .fee-icon{background:#fff;color:#111;border:1px solid #ccc;box-shadow:none}
+  body.fee-print-mode #fee-panel>summary .arrow{display:none}
+}

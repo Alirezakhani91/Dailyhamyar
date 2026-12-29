@@ -178,7 +178,7 @@ function dailyHeader(r){
     ${panel(1,num(r.categories.length)+' گروه · '+(mtd?'دوره هم‌شمار':'میانگین روزانه'),r.categories.map((c,i)=>
       `<div class="group compact-group cc-tone ${compactTone(c.daily,mtd,c)}"><div class="cc-group-head"><b>${esc(c.category_name)}</b><button type="button" data-group="${i}">بررسی گروه ‹</button></div>${dailyBlock(c.daily,false,mtd,c)}</div>`).join(''))}`
 }
-function dashboard(data,group=-1){
+function dashboard(data,group=-1,reset=false){
   const {report:r,progress,reasons,version}=data,s=r.store,mtd=r.comparison==="mtd"
   if(r.limited){
     view.innerHTML=`<section class="hero">${esc(r.week_start)} تا ${esc(r.week_end)}
@@ -188,7 +188,7 @@ function dashboard(data,group=-1){
       <p>داده کافی برای مقایسه یا پیشنهاد اقدام نداریم. روزهای ثبت‌نشده صفر محسوب نمی‌شوند.</p>`+nearbyPanel(data.nearby)
     window.renderFees?.(data);addRefresh(r,data);return
   }
-  const opened=[...view.querySelectorAll('details[open]')].map(d=>d.id)
+  const opened=reset?[]:[...view.querySelectorAll('details[open]')].map(d=>d.id)
   const state=(p,k)=>progress.find(([code,kind])=>code===p&&kind===k)?.[2]
   const pct=x=>x==null?'درصد نامشخص':`<bdi>${num(x)}٪</bdi>`
   const critical=group<0?r.critical:new Map(Object.entries(r.critical_by_category)).get(r.categories[group].category_code)||[]
@@ -243,6 +243,20 @@ function addRefresh(r,data){
     note.textContent=data.synthetic!==false?'داده آزمایشی':'نسخه آفلاین';text.append(note)
   }
   bar.append(text,refresh);view.prepend(bar)
+  // Mount inside the authenticated dashboard so it disappears automatically on logout.
+  const home=document.createElement('button')
+  home.id='dashboard-home';home.className='dashboard-home';home.type='button'
+  home.setAttribute('aria-label','بازگشت به صفحه اصلی و پاک کردن فیلترها')
+  home.title='بازگشت به صفحه اصلی'
+  home.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h4.2v-6h4.6v6h4.2V9.5"/></svg>'
+  home.onclick=()=>{
+    // Rebuild from the already decrypted report, not a network request.
+    dashboard(data,-1,true)
+    view.querySelector('#dashboard-home')?.focus({preventScroll:true})
+    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    window.scrollTo({top:0,left:0,behavior:reduced?'auto':'smooth'})
+  }
+  view.append(home)
 }
 
 window.renderReport=dashboard;

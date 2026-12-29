@@ -365,3 +365,22 @@ body:not(.auth-mode) #view>.dailyPanel{margin-bottom:6px;margin-top:6px;box-shad
   body.fee-print-mode #fee-panel>summary .fee-icon{background:#fff;color:#111;border:1px solid #ccc;box-shadow:none}
   body.fee-print-mode #fee-panel>summary .arrow{display:none}
 }
+
+/* Fixed home control: reset the current report view without a network reload. */
+#view:has(>.dashboard-home){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#view>.dashboard-home{
+  position:fixed;right:max(15px,env(safe-area-inset-right,0px));bottom:calc(15px + env(safe-area-inset-bottom,0px));z-index:40;
+  width:58px;height:58px;min-width:58px;min-height:58px;padding:0;margin:0;
+  display:grid;place-items:center;flex:none;border-radius:50%;
+  border:1px solid #ffffff60;color:#fff;background:radial-gradient(circle at 25% 15%,#b63c60,#8c1536 55%,#5f0b22);
+  box-shadow:0 6px 16px #590a2d55,0 1px 3px #20141d45;cursor:pointer;touch-action:manipulation;
+  transition:transform .15s ease,box-shadow .15s ease
+}
+#view>.dashboard-home svg{width:26px;height:26px;display:block;pointer-events:none}
+#view>.dashboard-home:active{transform:scale(.94);box-shadow:0 3px 8px #590a2d55}
+#view>.dashboard-home:focus-visible{outline:3px solid #c18b26;outline-offset:3px}
+@media(hover:hover){#view>.dashboard-home:hover{transform:translateY(-2px);box-shadow:0 8px 19px #590a2d66}}
+@media(min-width:650px){#view>.dashboard-home{right:max(15px,calc((100vw - 560px)/2 + 15px))}}
+@media(prefers-reduced-motion:reduce){#view>.dashboard-home{transition:none}}
+body.auth-mode #view>.dashboard-home{display:none!important}
+@media print{#view>.dashboard-home{display:none!important}#view:has(>.dashboard-home){padding-bottom:0}}

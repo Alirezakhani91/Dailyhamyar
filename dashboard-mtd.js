@@ -11,25 +11,10 @@ function panel(i,desc,body){
   <span class="paneltext"><b>${names[i]}</b><small>${desc}</small></span><span class="arrow">‹</span></summary>
   <div class="inside">${body||'موردی در فهرست منتخب نیست.'}</div></details>`
 }
-function nearbyPanel(nearby){
-  if(!nearby)return ''
-  const {status,items}=nearby
-  const label={unmatched:'کد فروشگاه در اطلس پیدا نشد',ambiguous:'چند رکورد با این کد در اطلس وجود دارد',invalid:'مشخصات مکانی نامعتبر است',unavailable:'اطلس در دسترس نیست'}[status]
-  const sales=x=>{
-    if(x.actual!=null)return 'فروش روزانه ثبت‌شده در اطلس · '+num(x.actual)+' (واحد اعلام نشده)'
-    const band=x.estimate||x.range
-    if(band){
-      const amount=band.startsWith('+')?num(band.slice(1))+' و بیشتر':band.split('-').map(num).join(' تا ')
-      return (x.estimate?'فروش روزانه تخمینی':'بازه فروش روزانه در اطلس')+' · '+esc(amount)+' میلیون تومان'
-    }
-    return 'اطلاعات فروش موجود نیست'
-  }
+function nearbyPanel(){
   return `<details class="panel" id="nearby"><summary><span class="paneltext">
-    <b>عملکرد نزدیک‌ترین فروشگاه‌ها</b><small>${label||num(items.length)+' فروشگاه در شعاع هزار متر'}</small>
-    </span><span class="arrow">‹</span></summary><div class="inside">
-    ${items.map(x=>`<article class="product"><small>${esc(x.brand)} · ${num(x.meters)} متر</small>
-    <h3>${esc(x.name)}</h3>${x.grade?`<small>گرید <bdi dir="ltr">${esc(x.grade)}</bdi></small>`:''}<p>${sales(x)}</p></article>`).join('')||label||'فروشگاهی در این محدوده ثبت نشده است.'}
-    </div></details>`
+    <b>عملکرد نزدیک‌ترین شعبه‌ها</b><small>در دست توسعه</small>
+    </span><span class="arrow">‹</span></summary><div class="inside">در دست توسعه</div></details>`
 }
 const exactDigits=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:20})
 function dailyValue(value,unit,large=false,signed=false,exact=false){

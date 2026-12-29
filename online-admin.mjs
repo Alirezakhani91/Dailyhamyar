@@ -6,7 +6,7 @@ const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).joi
 const from64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),x=>x.charCodeAt(0));
 function to64(b){let s='';for(let i=0;i<b.length;i+=16384)s+=String.fromCharCode(...b.subarray(i,i+16384));return btoa(s);}
 const publicUrl='https://api.github.com/repos/Alirezakhani91/Dailyhamyar/contents/upload-session.json?ref=hamyar-upload-session';
-let identity=null,session=null,receipt=null,pending=null,busy=false,refreshing=false,sent=false,lastRefresh=0;
+let identity=null,session=null,receipt=null,pending=null,busy=false,refreshing=false,sent=false,lastRefresh=0,localStage=null,receiptAt=0,lastStatusCheck=0,statusError=false;
 const valid=()=>session&&Date.parse(session.expires)>Date.now()+15000;
 export async function makeIdentity(user,code){if(!/^[a-z0-9._-]{3,48}$/.test(user)||!(/^[a-zA-Z0-9_-]{43}$/.test(code)))throw Error('login');
  const raw=from64(code);if(raw.length!==32||to64(raw).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_')!==code)throw Error('login');
@@ -34,7 +34,32 @@ async function encryptEnvelope(plain,jwk,kind){
  const blob=new Uint8Array(await new Blob([magic,n,wrapped,iv,cipher]).arrayBuffer()),id=hex(await crypto.subtle.digest('SHA-256',blob));return {blob,name:'day-'+id+'.hmy'};
 }
 function readReceipt(){try{const x=localStorage.getItem('hamyar-upload-receipt:'+identity.id);if(/^day-[a-f0-9]{64}\.hmy$/.test(x||''))return x;}catch{}return null;}
-function saveReceipt(name){receipt=name;try{localStorage.setItem('hamyar-upload-receipt:'+identity.id,name)}catch{}}
+function saveReceipt(name){receipt=name;receiptAt=Date.now();try{localStorage.setItem('hamyar-upload-receipt:'+identity.id,name);localStorage.setItem('hamyar-upload-receipt-at:'+identity.id,String(receiptAt))}catch{}}
+function readReceiptAt(){try{return Number(localStorage.getItem('hamyar-upload-receipt-at:'+identity.id))||0}catch{return 0}}
+export function receiptProgress(name,status,at=0){
+ if(!name)return null;
+ if(status?.processed?.includes(name))return {step:2,state:'done',label:'کنترل کیفیت و ارسال گزارش انجام شد',value:100,detail:'گزارش به GitHub Pages ارسال شده است. نمایش نسخه جدید ممکن است چند دقیقه زمان ببرد.'};
+ if(status?.rejected?.includes(name))return {step:2,state:'error',label:'فایل تأیید نشد',value:0,detail:'فایل مالی تأیید نشد. ساختار، تکرار دوره یا نسخه فایل را بررسی و دوباره ارسال کنید.'};
+ if(status?.outcome==='blocked'&&(!at||Date.parse(status.at)>=at))return {step:2,state:'error',label:'نیاز به بررسی مدیر',value:0,detail:'آخرین پردازش سامانه متوقف شده است؛ نتیجه این فایل هنوز تأیید نشده است.'};
+ return {step:2,state:'active',label:'در انتظار نتیجه پردازش ابری',value:null,detail:'فایل ثبت شده است. منتظر نتیجه کنترل کیفیت و ارسال گزارش هستیم؛ وضعیت خودکار بررسی می‌شود.'};
+}
+function stage(step,label,detail,value=null,state='active'){localStage={step,label,detail,value,state};renderProgress()}
+function renderProgress(){
+ const info=localStage||receiptProgress(receipt,session?.status,receiptAt);
+ $('receipt').hidden=!info;if(!info)return;
+ $('receipt').dataset.state=info.state;
+ for(const [i,id] of ['step-prepare','step-send','step-cloud'].entries()){
+  const e=$(id);e.dataset.state=info.state==='done'||i<info.step?'done':i===info.step?info.state:'waiting';
+  if(i===info.step&&info.state==='active')e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');
+ }
+ $('stage-label').textContent=info.label;
+ const progress=$('upload-progress');
+ if(info.value==null)progress.removeAttribute('value');else progress.value=info.value;
+ $('stage-percent').textContent=info.value!=null&&info.state!=='error'&&info.step===1?new Intl.NumberFormat('fa-IR').format(info.value)+'٪':info.state==='done'?'۱۰۰٪':'';
+ if($('receiptstatus').textContent!==info.detail)$('receiptstatus').textContent=info.detail;
+ $('last-check').textContent=info.step===2&&!localStage?(statusError?'به‌روزرسانی وضعیت موفق نبود؛ دوباره بررسی می‌شود.':lastStatusCheck?'آخرین بررسی: '+new Date(lastStatusCheck).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):''):'';
+ $('check').hidden=!!localStage;$('check').disabled=busy||refreshing;
+}
 const feeMode=()=>$('kind').value==='fee';
 const selectedMonth=()=>$('year').value.trim()+'/'+$('month').value;
 function render(){
@@ -43,15 +68,25 @@ function render(){
  $('fileinfo').textContent=file?file.name+' | '+(file.size/1048576).toFixed(2)+' MB':'فایلی انتخاب نشده است.';
  $('kind').disabled=busy;$('year').disabled=busy;$('month').disabled=busy;$('file').disabled=busy;$('attest').disabled=busy;$('logout').disabled=busy;
  $('sessioninfo').textContent=valid()?'اتصال فعال است. پس از ارسال، موتور ابری گزارش‌ها را در نوبت خودکار پردازش می‌کند.':'در انتظار تمدید دسترسی موقت؛ در حال حاضر امکان ارسال نیست.';
- $('receipt').hidden=!receipt;
- if(receipt){$('receiptstatus').textContent=session?.status?.processed?.includes(receipt)?'کنترل کیفیت و ارسال گزارش به GitHub Pages انجام شد. نمایش نسخه جدید ممکن است چند دقیقه زمان ببرد.':session?.status?.rejected?.includes(receipt)?'فایل مالی تأیید نشد. ساختار، تکرار دوره یا نسخه فایل را بررسی و دوباره ارسال کنید.':session?.status?.outcome==='blocked'?'فایل ثبت شده است. آخرین پردازش سامانه نیاز به بررسی مدیر دارد؛ نتیجه این فایل هنوز تأیید نشده است.':'فایل ثبت شده؛ در انتظار تأیید کنترل کیفیت و انتشار خودکار.';}
+ renderProgress();
 }
-async function renew(show=true){if(refreshing||!identity)return;const current=identity;refreshing=true;lastRefresh=Date.now();
- try{const p=await loadSession(current);if(identity===current)session=p;}catch(e){if(identity===current){if(e.message==='login')session=null;if(show)$('message').textContent=errMessage(e);}}finally{refreshing=false;render();}}
+async function renew(show=true){if(refreshing||!identity)return;const current=identity;refreshing=true;lastRefresh=Date.now();renderProgress();
+ try{const p=await loadSession(current);if(identity===current){session=p;lastStatusCheck=Date.now();statusError=false;}}catch(e){if(identity===current){statusError=true;if(e.message==='login')session=null;if(show)$('message').textContent=errMessage(e);}}finally{refreshing=false;render();}}
+export function uploadWithProgress(url,headers,body,onProgress){
+ return new Promise((resolve,reject)=>{
+  const x=new XMLHttpRequest();x.open('PUT',url,true);x.timeout=180000;
+  for(const [k,v] of Object.entries(headers))x.setRequestHeader(k,v);
+  x.upload.onprogress=e=>onProgress(e.lengthComputable&&e.total>0?Math.min(100,Math.floor(100*e.loaded/e.total)):null);
+  x.onload=()=>resolve({status:x.status,json:async()=>JSON.parse(x.responseText)});
+  x.onerror=x.ontimeout=x.onabort=()=>reject(Error('upload'));
+  x.send(body);
+ });
+}
 async function putFile(p,token){
  const url='https://api.github.com/repos/'+INBOX+'/contents/'+p.name;
  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'};
- const r=await fetch(url,{method:'PUT',headers,body:JSON.stringify({message:'HAMYAR encrypted daily upload '+p.name.slice(4,16),branch:'main',content:to64(p.blob)}),signal:AbortSignal.timeout(180000)});
+ const body=JSON.stringify({message:'HAMYAR encrypted daily upload '+p.name.slice(4,16),branch:'main',content:to64(p.blob)});
+ const r=await uploadWithProgress(url,headers,body,(ratio)=>{if(ratio==null)stage(1,'در حال ارسال فایل','در حال انتقال فایل رمزگذاری‌شده.');else if(ratio>=100)stage(1,'در انتظار تأیید ثبت فایل','انتقال انجام شد؛ منتظر پاسخ GitHub هستیم.',100);else stage(1,'در حال ارسال فایل','مقدار منتقل‌شده از فایل رمزگذاری‌شده و درخواست ارسال.',ratio);});
  if(r.status===201){const x=await r.json();if(x.content?.path===p.name&&x.commit?.sha)return true;}
  if(r.status===422||r.status===409){const x=await fetch(url+'?ref=main',{headers,cache:'no-store',signal:AbortSignal.timeout(20000)});if(x.ok){const y=await x.json();if(y.name===p.name&&y.size===p.blob.length)return true;}}
  if(r.status===401||r.status===403)throw Error('expired');throw Error('upload');
@@ -59,21 +94,21 @@ async function putFile(p,token){
 function initialize(){
  for(let i=0;i<months.length;i++){const o=document.createElement('option');o.value=String(i+1).padStart(2,'0');o.textContent=months[i];$('month').append(o);}
  $('month').value='08';
- const reset=()=>{pending=null;sent=false;$('attest').checked=false;$('message').textContent='';render();};
+ const reset=()=>{pending=null;sent=false;localStage=null;$('attest').checked=false;$('message').textContent='';render();};
  $('kind').onchange=()=>{$('file').value='';reset();};$('year').oninput=reset;$('month').onchange=reset;
- $('loginform').onsubmit=async e=>{e.preventDefault();$('loginbtn').disabled=true;$('loginmsg').textContent='در حال بررسی دسترسی…';try{const i=await makeIdentity($('username').value.trim().toLowerCase(),$('code').value.trim()),p=await loadSession(i);identity=i;session=p;receipt=readReceipt();$('code').value='';$('account').textContent=i.user;$('login').hidden=true;$('panel').hidden=false;$('message').textContent='';render();}catch(e){$('loginmsg').textContent=errMessage(e);}finally{$('loginbtn').disabled=false;}};
- $('logout').onclick=()=>{identity=session=receipt=pending=null;busy=sent=false;$('file').value='';$('attest').checked=false;$('code').value='';$('panel').hidden=true;$('login').hidden=false;$('loginmsg').textContent='';};
- $('file').onchange=()=>{pending=null;sent=false;$('message').textContent=$('file').files[0]?.size>(feeMode()?64*1024*1024:max)?'حجم فایل بیش از حد مجاز است.':'';render();};$('attest').onchange=render;
+ $('loginform').onsubmit=async e=>{e.preventDefault();$('loginbtn').disabled=true;$('loginmsg').textContent='در حال بررسی دسترسی…';try{const i=await makeIdentity($('username').value.trim().toLowerCase(),$('code').value.trim()),p=await loadSession(i);identity=i;session=p;receipt=readReceipt();receiptAt=readReceiptAt();localStage=null;lastStatusCheck=Date.now();statusError=false;$('code').value='';$('account').textContent=i.user;$('login').hidden=true;$('panel').hidden=false;$('message').textContent='';render();}catch(e){$('loginmsg').textContent=errMessage(e);}finally{$('loginbtn').disabled=false;}};
+ $('logout').onclick=()=>{identity=session=receipt=pending=localStage=null;receiptAt=lastStatusCheck=0;statusError=false;busy=sent=false;$('file').value='';$('attest').checked=false;$('code').value='';$('panel').hidden=true;$('login').hidden=false;$('loginmsg').textContent='';};
+ $('file').onchange=()=>{pending=null;sent=false;localStage=null;$('message').textContent=$('file').files[0]?.size>(feeMode()?64*1024*1024:max)?'حجم فایل بیش از حد مجاز است.':'';render();};$('attest').onchange=render;
  $('check').onclick=()=>renew(true);
- $('send').onclick=async()=>{if(busy||!valid()||!identity||sent||!$('attest').checked)return;busy=true;render();$('message').textContent='در حال رمزگذاری و ارسال مستقیم فایل…';try{
+ $('send').onclick=async()=>{if(busy||!valid()||!identity||sent||!$('attest').checked)return;busy=true;$('message').textContent='';stage(0,'در حال آماده‌سازی فایل','اطلاعات فایل در حال خواندن و آماده‌سازی است.');render();try{
  const file=$('file').files[0];if(!pending){const raw=new Uint8Array(await file.arrayBuffer());if(feeMode()){
- $('message').textContent='در حال استخراج فقط شیت ماه انتخاب‌شده و کنترل ساختار مالی…';
- const doc=await extractFeeWorkbook(raw,selectedMonth());pending=await encryptFee(doc,KEY);
- }else pending=await encryptExcel(raw,KEY);}
+ stage(0,'در حال استخراج شیت مالی','در حال بررسی ساختار و استخراج فقط ماه انتخاب‌شده.');await new Promise(resolve=>setTimeout(resolve,30));
+ const doc=await extractFeeWorkbook(raw,selectedMonth());stage(0,'در حال رمزگذاری','اطلاعات مالی پیش از ارسال رمزگذاری می‌شود.');pending=await encryptFee(doc,KEY);
+ }else{stage(0,'در حال رمزگذاری','اطلاعات فروش پیش از ارسال رمزگذاری می‌شود.');pending=await encryptExcel(raw,KEY);}}
  if(!valid())await renew(false);if(!valid())throw Error('expired');
- await putFile(pending,session.token);saveReceipt(pending.name);pending=null;sent=true;$('message').textContent='فایل با موفقیت ثبت شد. انتشار پس از کنترل کیفیت به‌صورت خودکار انجام می‌شود.';
- }catch(e){$('message').textContent=e.message==='xlsx'?'فایل Excel معتبر نیست.':e.message==='expired'?errMessage(e):feeMode()&&/[؀-ۿ]/.test(e.message)?e.message:'ارسال تأیید نشد. برای تلاش مجدد روی دکمه ارسال بزنید؛ همان شناسه فایل دوباره استفاده می‌شود.';}finally{busy=false;render();}};
- setInterval(()=>{if(identity&&!busy)renew(false)},120000);
+ stage(1,'در حال ارسال فایل','در حال انتقال فایل رمزگذاری‌شده.');await putFile(pending,session.token);saveReceipt(pending.name);pending=null;sent=true;localStage=null;statusError=false;const submittedIdentity=identity;setTimeout(()=>{if(identity===submittedIdentity&&!busy&&!document.hidden)renew(false)},20000);$('message').textContent='فایل با موفقیت ثبت شد. انتشار پس از کنترل کیفیت به‌صورت خودکار انجام می‌شود.';
+ }catch(e){stage(localStage?.step??0,'ارسال کامل نشد','نتیجه ارسال تأیید نشد. پس از بررسی پیام خطا دوباره تلاش کنید.',0,'error');$('message').textContent=e.message==='xlsx'?'فایل Excel معتبر نیست.':e.message==='expired'?errMessage(e):feeMode()&&/[؀-ۿ]/.test(e.message)?e.message:'ارسال تأیید نشد. برای تلاش مجدد روی دکمه ارسال بزنید؛ همان شناسه فایل دوباره استفاده می‌شود.';}finally{busy=false;render();}};
+ setInterval(()=>{const info=receiptProgress(receipt,session?.status,receiptAt);const interval=info&&info.state!=='done'&&info.state!=='error'?75000:120000;if(identity&&!busy&&!refreshing&&!document.hidden&&Date.now()-lastRefresh>=interval)renew(false)},15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&identity&&!busy&&Date.now()-lastRefresh>60000)renew(false)});
 }
 if(typeof document!=='undefined')initialize();

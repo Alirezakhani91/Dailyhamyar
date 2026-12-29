@@ -64,26 +64,6 @@ function dailyBars(now,base,delta){
   }
   return [bar(now,'current'),bar(base,'base')]
 }
-function dailyPair(d,unit,mtd=false){
-  const [now,base,delta,pct]=d[unit]
-  const color=delta>0?'gain':delta<0?'decline':''
-  const percent=base>0&&delta!=null&&pct!=null?`<bdi dir="ltr">${pct>0?'+':''}${num(pct)}٪</bdi>`:'نامشخص'
-  const bars=dailyBars(now,base,delta)
-  const title=unit==='irr'?'مبلغ فروش':'تعداد فروش'
-  const art=unit==='irr'?'<rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M5 12h1m12 0h1"/>':icons[3]
-  return `<div class="dailyMetric ${color}">
-    <div class="dailyTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${art}</svg>${title}${mtd?" تجمعی":" در روز"}${color?`<span class="trendFlag">${delta>0?'↗ رشد':'↘ افت'}</span>`:''}</div>
-    <div class="dailyNow">${mtd?"از ابتدای ماه جاری":"میانگین این هفته"}</div>
-    <strong class="dailyKpi">${dailyValue(now,unit,true)}</strong>${bars[0]||''}
-    <div class="dailyRow"><span>${mtd?"بازه معادل ماه قبل":"میانگین گذشته"}</span><b>${dailyValue(base,unit)}</b></div>${bars[1]||''}
-    <div class="dailyChange">
-      <div class="dailyRow"><span>درصد تغییر</span><b>${percent}</b></div>
-      <div class="dailyRow"><span>${mtd?"اختلاف تجمعی":"اختلاف روزانه"}</span><b>${dailyValue(delta,unit,false,true)}</b></div>
-    </div>
-    <details class="dailyExact"><summary>مقادیر دقیق</summary>
-      ${(mtd?['ماه جاری','ماه قبل','اختلاف']:['این هفته','گذشته','اختلاف']).map((label,i)=>`<div>${label} · ${dailyValue(d[unit][i],unit,false,i===2,true)}</div>`).join('')}
-    </details></div>`
-}
 function periodMetric(d,days,row){
   const out={...d};
   for(const u of ['irr','qty']){
@@ -91,13 +71,47 @@ function periodMetric(d,days,row){
     out[u]=[now,base,c==null?null:(now-base),p];
   }return out
 }
+// Two measures share the same compact comparison table. No change to source calculations.
+function compactValue(value,unit){
+  if(value==null||!Number.isFinite(value))return '<span class="cc-unknown" aria-label="نامشخص">—</span>'
+  const amount=Math.abs(unit==='irr'?value/10:value)
+  let scale=1,label=unit==='irr'?'تومان':''
+  if(unit==='irr'){
+    if(amount>=1e9){scale=1e9;label='میلیارد تومان'}
+    else if(amount>=1e6){scale=1e6;label='میلیون تومان'}
+    else if(amount>=1e3){scale=1e3;label='هزار تومان'}
+  }
+  const v=amount/scale
+  const digits=v>0&&v<.005?'کمتر از ۰٫۰۱':num(v)
+  return `<bdi dir="ltr">${value<0?'−':''}${digits}</bdi>${label?`<span class="cc-unit">${label}</span>`:''}`
+}
+function compactChange(base,delta,pct){
+  if(!(base>0)||delta==null||pct==null||!Number.isFinite(pct))return '<span class="cc-unknown" aria-label="نامشخص">—</span>'
+  const cls=delta>0?'cc-up':delta<0?'cc-down':'cc-flat'
+  return `<span class="cc-change ${cls}"><bdi dir="ltr">${pct>0?'+':''}${num(pct)}٪</bdi></span>`
+}
 function dailyBlock(d,critical=false,mtd=false,row=null){
   if(mtd)d=periodMetric(d,d.days,row);
-  const gap=d.irr[2]
-  return `<div class="dailyBlock">
-    ${critical&&gap<0?`<div class="dailyGap">کسری فروش ${mtd?"تجمعی":"روزانه"}<strong>${dailyValue(-gap,'irr')}</strong></div>`:''}
-    <small>${num(d.days)} روز ثبت‌شده · ماه/دوره قبل ${num(d.regular+d.voucher)} روز</small>
-    ${dailyPair(d,'irr',mtd)}${dailyPair(d,'qty',mtd)}</div>`
+  const gap=d.irr[2],previous=d.regular+d.voucher
+  const incomplete=d.days!==previous||d.days===0
+  const content=['irr','qty'].map(unit=>{
+    const [now,base,delta,pct]=d[unit]
+    return `<tr><th scope="row">${unit==='irr'?'مبلغ':'تعداد'}</th><td class="cc-current">${compactValue(now,unit)}</td><td>${compactValue(base,unit)}</td><td>${compactChange(base,delta,pct)}</td></tr>`
+  }).join('')
+  const diff=gap==null?'اختلاف مبلغ نامشخص':gap<0?(mtd?'کسری فروش':'کسری روزانه'):gap>0?(mtd?'افزایش فروش':'افزایش روزانه'):'بدون اختلاف مبلغ'
+  return `<div class="dailyBlock compact-card-metrics">
+    <table class="cc-table" aria-label="${mtd?'مقایسه فروش تجمعی با دوره هم‌شمار ماه قبل':'مقایسه میانگین فروش روزانه'}">
+      <thead><tr><th scope="col">فروش</th><th scope="col">${mtd?'ماه جاری':'روزانه جاری'}</th><th scope="col">${mtd?'هم‌شمار قبل':'مبنای روزانه'}</th><th scope="col">تغییر</th></tr></thead>
+      <tbody>${content}</tbody>
+    </table>
+    ${incomplete?`<p class="cc-warning">پوشش روزها: ${num(d.days)} / ${num(previous)} · مقایسه نامشخص در صورت نبود داده</p>`:''}
+    <details class="cc-details">
+      <summary><span class="cc-difference ${gap<0?'cc-down':gap>0?'cc-up':'cc-flat'}"><span>${diff}</span>${gap!=null&&gap!==0?`<strong>${compactValue(Math.abs(gap),'irr')}</strong>`:''}</span><span class="cc-more">جزئیات ‹</span></summary>
+      <div class="cc-exact"><p>${mtd?'فروش تجمعی؛ مقایسه دوره هم‌شمار ماه قبل':'میانگین روزانه؛ مقایسه با مبنای تاریخی'} · ${num(d.days)} روز / ${num(previous)} روز${d.voucher>0?` · ${num(d.voucher)} روز کالابرگی`:''}</p>
+      ${['irr','qty'].map(unit=>`<div><b>${unit==='irr'?'مبلغ دقیق':'تعداد دقیق'}</b>${['جاری','مبنا','اختلاف'].map((label,i)=>`<span>${label}<strong>${dailyValue(d[unit][i],unit,false,i===2,true)}</strong></span>`).join('')}</div>`).join('')}
+      </div>
+    </details>
+  </div>`
 }
 function dailyArt(kind){
   const paths={
@@ -118,7 +132,7 @@ function styleDailyPanels(){
     if(!summary.querySelector('.vector'))summary.insertAdjacentHTML('afterbegin','<span class="vector"></span>')
     summary.querySelector('.vector').innerHTML=dailyArt(panel.id)
   }
-  view.querySelectorAll('#p4 article').forEach((card,i)=>{
+  view.querySelectorAll('#p4 article:not(.compact-product)').forEach((card,i)=>{
     card.insertAdjacentHTML('afterbegin',`<span class="goldRank">${dailyArt('p4')}رتبه ${num(i+1)}</span>`)
   })
   view.querySelectorAll('#p5 article').forEach((card,i)=>{
@@ -164,9 +178,8 @@ function dailyHeader(r){
       <p>فقط روزهای ثبت‌شده محاسبه شده‌اند. تغییرها علت قطعی را نشان نمی‌دهند.</p>
     </details>
   </div>
-    ${panel(1,num(r.categories.length)+' گروه · نوار خاکستری مبنای گذشته است',r.categories.map((c,i)=>
-      `<div class="group ${c.daily.irr[2]>0?'up':c.daily.irr[2]<0?'down':'flat'}"><b>${esc(c.category_name)}</b>${dailyBlock(c.daily,false,mtd,c)}
-       <button data-group="${i}">بررسی گروه</button></div>`).join(''))}`
+    ${panel(1,num(r.categories.length)+' گروه · '+(mtd?'دوره هم‌شمار':'میانگین روزانه'),r.categories.map((c,i)=>
+      `<div class="group compact-group ${c.daily.irr[2]>0?'up':c.daily.irr[2]<0?'down':'flat'}"><div class="cc-group-head"><b>${esc(c.category_name)}</b><button type="button" data-group="${i}">بررسی گروه ‹</button></div>${dailyBlock(c.daily,false,mtd,c)}</div>`).join(''))}`
 }
 function dashboard(data,group=-1){
   const {report:r,progress,reasons,version}=data,s=r.store,mtd=r.comparison==="mtd"
@@ -185,9 +198,8 @@ function dashboard(data,group=-1){
   const critical=group<0?r.critical:new Map(Object.entries(r.critical_by_category)).get(r.categories[group].category_code)||[]
   const daily=r.schema_version===2||r.schema_version===3
   function products(items,golden=false,forgotten=false){
-    return items.map((p,i)=>`<article class="product"><small>${num(i+1)} · ${esc(p.product_code)}</small>
-    <h3>${esc(p.product_name)}</h3>
-    ${daily?dailyBlock(p.daily,!golden&&!forgotten,mtd,p)+(forgotten?'<p>فروش ثبت‌شده صفر است. موجودی قفسه، قیمت و چیدمان را بررسی کن.</p>':''):`
+    return items.map((p,i)=>`<article class="product${daily?' compact-product':''}">${daily?`<div class="cc-product-head"><h3>${esc(p.product_name)}</h3><span class="cc-code">${golden?'رتبه '+num(i+1)+' · ':''}<bdi dir="ltr">${esc(p.product_code)}</bdi></span></div>`:`<small>${num(i+1)} · ${esc(p.product_code)}</small><h3>${esc(p.product_name)}</h3>`}
+    ${daily?dailyBlock(p.daily,!golden&&!forgotten,mtd,p)+(forgotten?'<p class="cc-action">موجودی قفسه، قیمت و چیدمان را بررسی کنید.</p>':''):`
     فروش ${money(p.actual_irr)} · مبنا ${money(p.expected_irr)}
     <p>تعداد ${num(p.actual_qty)} · مبنا ${num(p.expected_qty)}</p>
     ${golden?'':`<p class="loss">فاصله ${money(p.gap_irr)}</p>`}`}
@@ -202,7 +214,7 @@ function dashboard(data,group=-1){
   <div class="line"><span class="pill ${c.gap_irr<=0?'good':''}">${pct(c.change_irr_pct)}</span><button data-group="${i}">بررسی گروه</button></div></div>`).join(''))}
 `}
   ${panel(2,group<0?'تا ۵ کالا در کل فروشگاه':esc(r.categories[group].category_name),(group<0?'':'<button data-group="-1">همه گروه‌ها</button>')+products(critical))}
-  ${panel(3,num(r.forgotten_candidate_count)+' مورد منتخب · فروش خالص صفر به معنی اتمام موجودی نیست',products(r.forgotten,false,true)||(daily?'کالایی با فروش ثبت‌شده صفر در دوره مقایسه پیدا نشد.':''))}
+  ${panel(3,num(r.forgotten_candidate_count)+' مورد · فروش صفر لزوماً اتمام موجودی نیست',products(r.forgotten,false,true)||(daily?'کالایی با فروش ثبت‌شده صفر در دوره مقایسه پیدا نشد.':''))}
   ${panel(4,'تا ۲۰ کالا با بیشترین فروش منتخب',products(r.golden,true))}
   ${panel(5,daily&&!r.missions.length?'افت قابل تأیید برای اقدام نداریم':num(r.missions.length)+' پیشنهاد برای بررسی',r.missions.map(m=>`<article class="product"><b>${esc(m.product_name)}</b><p>${esc(m.suggestion)}</p>
 </article>`).join(''))}

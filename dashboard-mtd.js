@@ -90,13 +90,28 @@ function compactChange(base,delta,pct){
   const cls=delta>0?'cc-up':delta<0?'cc-down':'cc-flat'
   return `<span class="cc-change ${cls}"><bdi dir="ltr">${pct>0?'+':''}${num(pct)}٪</bdi></span>`
 }
+// Paired miniature bars use the same scale within each row, never rounded display values.
+function compactBarPair(now,base,delta){
+  if(![now,base,delta].every(Number.isFinite)||now<0||base<0||Math.max(now,base)===0)return ['','']
+  const max=Math.max(now,base),trend=delta>0?'gain':delta<0?'decline':'flat'
+  const bar=(value,kind)=>`<span class="cc-mini-track" aria-hidden="true"><span class="cc-mini-fill cc-mini-${kind}" style="width:${value/max*100}%"></span></span>`
+  return [bar(now,trend),bar(base,'reference')]
+}
+// Whole-card color follows the same monetary difference shown in the card footer.
+function compactTone(d,mtd,row){
+  const values=(mtd?periodMetric(d,d.days,row):d).irr
+  const [now,base,gap]=values
+  if(![now,base,gap].every(Number.isFinite))return 'cc-tone-neutral'
+  return gap>0?'cc-tone-gain':gap<0?'cc-tone-decline':'cc-tone-neutral'
+}
 function dailyBlock(d,critical=false,mtd=false,row=null){
   if(mtd)d=periodMetric(d,d.days,row);
   const gap=d.irr[2],previous=d.regular+d.voucher
   const incomplete=d.days!==previous||d.days===0
   const content=['irr','qty'].map(unit=>{
     const [now,base,delta,pct]=d[unit]
-    return `<tr><th scope="row">${unit==='irr'?'مبلغ':'تعداد'}</th><td class="cc-current">${compactValue(now,unit)}</td><td>${compactValue(base,unit)}</td><td>${compactChange(base,delta,pct)}</td></tr>`
+    const [currentBar,referenceBar]=compactBarPair(now,base,delta)
+    return `<tr><th scope="row">${unit==='irr'?'مبلغ':'تعداد'}</th><td class="cc-current">${compactValue(now,unit)}${currentBar}</td><td>${compactValue(base,unit)}${referenceBar}</td><td>${compactChange(base,delta,pct)}</td></tr>`
   }).join('')
   const diff=gap==null?'اختلاف مبلغ نامشخص':gap<0?(mtd?'کسری فروش':'کسری روزانه'):gap>0?(mtd?'افزایش فروش':'افزایش روزانه'):'بدون اختلاف مبلغ'
   return `<div class="dailyBlock compact-card-metrics">
@@ -179,7 +194,7 @@ function dailyHeader(r){
     </details>
   </div>
     ${panel(1,num(r.categories.length)+' گروه · '+(mtd?'دوره هم‌شمار':'میانگین روزانه'),r.categories.map((c,i)=>
-      `<div class="group compact-group ${c.daily.irr[2]>0?'up':c.daily.irr[2]<0?'down':'flat'}"><div class="cc-group-head"><b>${esc(c.category_name)}</b><button type="button" data-group="${i}">بررسی گروه ‹</button></div>${dailyBlock(c.daily,false,mtd,c)}</div>`).join(''))}`
+      `<div class="group compact-group cc-tone ${compactTone(c.daily,mtd,c)}"><div class="cc-group-head"><b>${esc(c.category_name)}</b><button type="button" data-group="${i}">بررسی گروه ‹</button></div>${dailyBlock(c.daily,false,mtd,c)}</div>`).join(''))}`
 }
 function dashboard(data,group=-1){
   const {report:r,progress,reasons,version}=data,s=r.store,mtd=r.comparison==="mtd"
@@ -198,7 +213,7 @@ function dashboard(data,group=-1){
   const critical=group<0?r.critical:new Map(Object.entries(r.critical_by_category)).get(r.categories[group].category_code)||[]
   const daily=r.schema_version===2||r.schema_version===3
   function products(items,golden=false,forgotten=false){
-    return items.map((p,i)=>`<article class="product${daily?' compact-product':''}">${daily?`<div class="cc-product-head"><h3>${esc(p.product_name)}</h3><span class="cc-code">${golden?'رتبه '+num(i+1)+' · ':''}<bdi dir="ltr">${esc(p.product_code)}</bdi></span></div>`:`<small>${num(i+1)} · ${esc(p.product_code)}</small><h3>${esc(p.product_name)}</h3>`}
+    return items.map((p,i)=>`<article class="product${daily?' compact-product cc-tone '+compactTone(p.daily,mtd,p):''}">${daily?`<div class="cc-product-head"><h3>${esc(p.product_name)}</h3><span class="cc-code">${golden?'رتبه '+num(i+1)+' · ':''}<bdi dir="ltr">${esc(p.product_code)}</bdi></span></div>`:`<small>${num(i+1)} · ${esc(p.product_code)}</small><h3>${esc(p.product_name)}</h3>`}
     ${daily?dailyBlock(p.daily,!golden&&!forgotten,mtd,p)+(forgotten?'<p class="cc-action">موجودی قفسه، قیمت و چیدمان را بررسی کنید.</p>':''):`
     فروش ${money(p.actual_irr)} · مبنا ${money(p.expected_irr)}
     <p>تعداد ${num(p.actual_qty)} · مبنا ${num(p.expected_qty)}</p>

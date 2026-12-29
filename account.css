@@ -272,3 +272,38 @@ body:not(.auth-mode) #view>.dailyPanel{margin-bottom:6px;margin-top:6px;box-shad
 @media(max-width:360px){.dailyPanel .compact-group,.dailyPanel .compact-product{padding:7px 6px}.cc-table td.cc-current{font-size:14px}.cc-table td{font-size:13px}.cc-change{font-size:11px;padding:2px 3px}.cc-group-head>b,.dailyPanel .compact-product .cc-product-head h3{font-size:14px}.cc-code{font-size:10px}.cc-table thead th{font-size:10px}}
 
 .dailyPanel .compact-product .cc-details,.dailyPanel .compact-group .cc-details{margin:3px 0 0}
+
+/* Micro-comparison bars: equal track lengths under both figures, RTL fill, no added chart panels. */
+.cc-table tbody th,.cc-table tbody td{padding-top:5px;padding-bottom:5px}
+.cc-mini-track{display:block;width:88%;max-width:116px;height:5px;background:#ece9ec;margin:5px auto 1px;overflow:hidden;border-radius:99px;direction:rtl}
+.cc-mini-fill{display:block;height:100%;border-radius:99px}
+.cc-mini-gain{background:linear-gradient(90deg,#35b681,#08794b)}
+.cc-mini-decline{background:linear-gradient(90deg,#e84b70,#ae163b)}
+.cc-mini-flat{background:#81757e}
+.cc-mini-reference{background:#9e98a2}
+.cc-table tbody tr:first-child td,.cc-table tbody tr:first-child th{border-bottom-color:#ece7eb}
+.cc-table tbody td.cc-current{background:#fcfafb}
+@media(max-width:360px){.cc-mini-track{width:93%;height:4px;margin-top:4px}}
+
+/* Full-card performance palettes, scoped only to compact category and SKU cards. */
+.cc-tone-gain{--cc-accent:#075b38;--cc-banner:linear-gradient(112deg,#128451,#075b38);--cc-bg:#e4f7eb;--cc-tint:#d0eedc;--cc-line:#b3dfc5;--cc-edge:#178551}
+.cc-tone-decline{--cc-accent:#9d1230;--cc-banner:linear-gradient(112deg,#cf3151,#97112e);--cc-bg:#ffe8ec;--cc-tint:#fbd4dd;--cc-line:#efbbc7;--cc-edge:#c4274a}
+.cc-tone-neutral{--cc-accent:#514956;--cc-banner:linear-gradient(112deg,#817582,#514956);--cc-bg:#f3f0f3;--cc-tint:#e7e2e8;--cc-line:#d8d1da;--cc-edge:#817582}
+:is(#p1,#p2,#p3,#p4).dailyPanel :is(.compact-group,.compact-product).cc-tone{--ink:var(--cc-accent);background:var(--cc-bg);border:1px solid var(--cc-line);border-inline-start:4px solid var(--cc-edge);box-shadow:none}
+.dailyPanel .cc-tone :is(.cc-group-head,.cc-product-head){background:var(--cc-banner);border-radius:8px;padding:5px 8px;margin-bottom:5px;color:#fff}
+.dailyPanel .cc-tone .cc-group-head>b,.dailyPanel .compact-product.cc-tone .cc-product-head h3{color:#fff}
+.dailyPanel .cc-tone .cc-group-head button{color:#fff;border:1px solid #ffffff80;background:#ffffff20;min-height:30px}
+.dailyPanel .cc-tone .cc-code{background:#ffffff24;color:#fff}
+.cc-tone .cc-table thead th{color:var(--cc-accent);background:var(--cc-tint)}
+.cc-tone .cc-table tbody th{color:var(--cc-accent)}
+.cc-tone .cc-table tbody td{color:#30282e;background:transparent}
+.cc-tone .cc-table tbody td.cc-current{color:var(--cc-accent);background:var(--cc-tint)}
+.cc-tone .cc-table tbody tr:first-child td,.cc-tone .cc-table tbody tr:first-child th,.cc-tone .cc-table tbody th,.cc-tone .cc-table tbody td{border-bottom-color:var(--cc-line)}
+.cc-tone .cc-mini-track{background:#ffffff9c}
+.cc-tone .cc-mini-reference{background:#817d86}
+.cc-tone .cc-change.cc-up{background:#c9eed7;color:#075b38}
+.cc-tone .cc-change.cc-down{background:#ffd0da;color:#9d1230}
+.cc-tone .cc-more,.cc-tone .cc-exact>div>b{color:var(--cc-accent)}
+.cc-tone .cc-exact{border-top-color:var(--cc-line)}
+#p3.dailyPanel .compact-product.cc-tone .cc-action{color:var(--cc-accent)}
+@media(max-width:360px){.dailyPanel .cc-tone :is(.cc-group-head,.cc-product-head){padding-inline:6px}}

@@ -307,3 +307,32 @@ body:not(.auth-mode) #view>.dailyPanel{margin-bottom:6px;margin-top:6px;box-shad
 .cc-tone .cc-exact{border-top-color:var(--cc-line)}
 #p3.dailyPanel .compact-product.cc-tone .cc-action{color:var(--cc-accent)}
 @media(max-width:360px){.dailyPanel .cc-tone :is(.cc-group-head,.cc-product-head){padding-inline:6px}}
+
+/* Overview cards follow their own measured monetary/quantity trend. */
+.compact-summary .salesSpot .overviewMetric.gain {
+  --trend:#39efa2;--spot-muted:#d7f9e6;--spot-panel:#043d285e;--spot-base:#d4ede1;
+  background:radial-gradient(ellipse at 2% 5%,#1b9561,transparent 58%),linear-gradient(140deg,#08744a,#06462f);
+}
+.compact-summary .salesSpot .overviewMetric.decline {
+  --trend:#ff91a7;--spot-muted:#ffe2e9;--spot-panel:#41081f55;--spot-base:#ead2d9;
+  background:radial-gradient(ellipse at 2% 5%,#b72a4c,transparent 58%),linear-gradient(140deg,#8b1638,#530a21);
+}
+.compact-summary .salesSpot .overviewMetric.neutral {
+  --trend:#d9d3de;--spot-muted:#eeeaf0;--spot-panel:#322b3855;--spot-base:#cfc8d3;
+  background:radial-gradient(ellipse at 2% 5%,#817786,transparent 58%),linear-gradient(140deg,#625769,#403747);
+}
+.compact-summary .salesSpot .overview-bars .current{fill:var(--trend)}
+.compact-summary .salesSpot .overview-bars .base{fill:var(--spot-base)}
+.compact-summary .salesSpot .overviewMetric .dailyRow span,.compact-summary .salesSpot .overview-exact summary{color:var(--spot-muted)}
+.compact-summary .salesSpot .overview-change>div{background:var(--spot-panel);border-color:#ffffff30}
+.compact-summary .salesSpot .overview-change>div>span{color:var(--spot-muted)}
+.compact-summary .salesSpot .overviewMetric.gain .overview-change strong{color:#a7ffd1}
+.compact-summary .salesSpot .overviewMetric.decline .overview-change strong{color:#ffc2cb}
+.compact-summary .salesSpot .overviewMetric.neutral .overview-change strong{color:#fff}
+/* Secondary quantity card stays visually lighter, with its independent trend. */
+.compact-summary>.overviewMetric.gain{--overview-soft:#e4f7eb;--overview-line:#b3dfc5;--overview-ink:#075b38;background:var(--overview-soft);border:1px solid var(--overview-line)}
+.compact-summary>.overviewMetric.decline{--overview-soft:#ffe8ec;--overview-line:#efbbc7;--overview-ink:#9d1230;background:var(--overview-soft);border:1px solid var(--overview-line)}
+.compact-summary>.overviewMetric.neutral{--overview-soft:#f3f0f3;--overview-line:#d8d1da;--overview-ink:#514956;background:var(--overview-soft);border:1px solid var(--overview-line)}
+.compact-summary>.overviewMetric .overview-title h2,.compact-summary>.overviewMetric .overview-exact summary{color:var(--overview-ink)}
+.compact-summary>.overviewMetric .overview-change>div{background:#ffffff80;border-color:var(--overview-line)}
+.compact-summary>.overviewMetric .overview-bars>svg{background:#ffffff9c}

@@ -160,12 +160,12 @@ function styleDailyPanels(){
 // Compact overview; the existing calculations and detailed category/product views stay intact.
 function overviewPair(d,unit,mtd){
   const [now,base,delta,pct]=d[unit]
-  const color=delta>0?'gain':delta<0?'decline':''
+  const color=[now,base,delta].every(Number.isFinite)?(delta>0?'gain':delta<0?'decline':'neutral'):'neutral'
   const percent=base>0&&delta!=null&&pct!=null?'<bdi dir="ltr">'+(pct>0?'+':'')+num(pct)+'٪</bdi>':'نامشخص'
   const bars=dailyBars(now,base,delta)
   const title=unit==='irr'?(mtd?'فروش از ابتدای ماه':'میانگین فروش روزانه'):(mtd?'فروش تعدادی تجمعی':'فروش تعدادی روزانه')
   return `<div class="dailyMetric overviewMetric ${color}">
-    <div class="overview-title"><h2>${title}</h2>${color?'<span class="overview-trend">'+(delta>0?'رشد':'افت')+'</span>':''}</div>
+    <div class="overview-title"><h2>${title}</h2>${color!=='neutral'?'<span class="overview-trend">'+(delta>0?'رشد':'افت')+'</span>':''}</div>
     <strong class="dailyKpi">${dailyValue(now,unit,true)}</strong>
     <div class="overview-bars">${bars[0]||''}
       <div class="dailyRow"><span>${mtd?'دوره هم‌شمار ماه قبل':'میانگین گذشته'}</span><b>${dailyValue(base,unit)}</b></div>${bars[1]||''}

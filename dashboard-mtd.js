@@ -145,7 +145,8 @@ function overviewGeometry(now,base,delta){
   let low=Math.min(0,now,base),high=Math.max(0,now,base)
   const span=high-low
   if(!span){high=1}else {if(high>0)high+=span*.10;if(low<0)low-=span*.10}
-  const x=v=>3+94*(v-low)/(high-low)
+  // Map actual zero to the edge for non-negative sales; preserve a signed axis for returns.
+  const x=v=>100*(v-low)/(high-low)
   return {zero:x(0),start:Math.min(x(0),x(now)),width:Math.abs(x(now)-x(0)),reference:x(base),signed:low<0}
 }
 function overviewPair(d,unit,mtd,reference){

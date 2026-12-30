@@ -457,3 +457,34 @@ body.auth-mode #view>.dashboard-home{display:none!important}
 .fee-history-month{border:1px solid var(--fee-line);border-radius:9px;padding:6px 8px;background:#ffffffa8}
 .fee-history-month h5{margin:0;font-size:13px;color:var(--fee-accent)}
 .fee-note{font-size:11px;line-height:1.7;margin:3px 0;color:#5a5960}
+
+/* Deep, full-card trend palettes. All numbers remain the existing verified data. */
+.sales-switch-card[data-tone="gain"]{
+  --sales-ink:#f6fff9;--sales-accent:#147449;--sales-line:#ffffff35;
+  --sales-track:#ffffff26;--sales-fill:linear-gradient(90deg,#35d889,#7cf0ad);
+  --sales-secondary:#c8f0d7;--sales-stat:#052f2499;
+  background:radial-gradient(ellipse at 5% 0%,#187650 0%,transparent 66%),linear-gradient(145deg,#07573c,#043b2b);
+  border-color:#174f3b;
+}
+.sales-switch-card[data-tone="decline"]{
+  --sales-ink:#fff8fa;--sales-accent:#a91b46;--sales-line:#ffffff35;
+  --sales-track:#ffffff26;--sales-fill:linear-gradient(90deg,#ff4b78,#ff8198);
+  --sales-secondary:#f9d1db;--sales-stat:#46081e99;
+  background:radial-gradient(ellipse at 5% 0%,#a72049 0%,transparent 66%),linear-gradient(145deg,#7c1234,#4d0922);
+  border-color:#59132b;
+}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .sales-mode-switch{background:#00000025;border-color:#ffffff30}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .sales-mode-switch button{color:var(--sales-secondary)}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .sales-mode-switch button[aria-pressed="true"]{color:#fff}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .sales-switch-thumb{border:1px solid #ffffff36;box-shadow:0 2px 6px #0004}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .switch-trend{color:var(--sales-ink);background:#00000026;border-color:#ffffff35}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .switch-kpi span,
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .switch-benchmark-label,
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .switch-stats span{color:var(--sales-secondary)}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .switch-stats>div{background:var(--sales-stat);border-color:#ffffff26}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .switch-chart-reference{border-left-color:#fff;filter:drop-shadow(0 0 1px #111)}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .switch-chart-reference::before{background:#fff}
+.sales-switch-card:is([data-tone="gain"],[data-tone="decline"]) .switch-chart-zero{border-left-color:#ffffff9a}
+/* Track and positive fill share the exact same left boundary; no decorative inset. */
+.switch-chart-fill{border-radius:0 5px 5px 0}
+.sales-switch-card button:focus-visible,.sales-switch-card summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}

@@ -1,4 +1,4 @@
-const CACHE='hamyar-zero-92525680a210526bc8b2',SHELL=["./index.html","./account.css","./dashboard-mtd.js","./account-login-v2.mjs","./account-crypto.mjs","./account-config.mjs","./manifest.webmanifest","./192.png","./512.png","./Vazirmatn.woff2","./online-admin.html","./online-admin.css","./online-admin.mjs","./online-config.mjs","./fee-schema.mjs","./fee-xlsx.mjs","./fee-view.mjs"];
+const CACHE='hamyar-zero-765a4ca98a8171fa180a',SHELL=["./index.html","./account.css","./dashboard-mtd.js","./account-login-v2.mjs","./account-crypto.mjs","./account-config.mjs","./manifest.webmanifest","./192.png","./512.png","./Vazirmatn.woff2","./online-admin.html","./online-admin.css","./online-admin.mjs","./online-config.mjs","./fee-schema.mjs","./fee-xlsx.mjs","./fee-view.mjs"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hamyar-zero-')&&k!==CACHE).map(k=>caches.delete(k))))])));
 self.addEventListener('fetch',e=>{

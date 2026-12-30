@@ -177,6 +177,11 @@ function overviewTone(d,unit){
   const [a,b,c]=d[unit]
   return [a,b,c].every(Number.isFinite)?c>0?'gain':c<0?'decline':'neutral':'neutral'
 }
+function salesModeLabel(d,unit){
+  const tone=overviewTone(d,unit),valid=d[unit].slice(0,3).every(Number.isFinite)
+  const status=tone==='gain'?'رشد':tone==='decline'?'افت':valid?'بدون تغییر':'مقایسه نامشخص'
+  return (unit==='qty'?'فروش تعدادی':'فروش ریالی')+'، '+status
+}
 function mountOverview(r,mode){
   const card=view.querySelector('#sales-switch-card');if(!card)return
   const mtd=r.comparison==='mtd',d=mtd?periodMetric(r.store.daily,r.period_days,r.store):r.store.daily
@@ -192,7 +197,12 @@ function mountOverview(r,mode){
     if(animate&&typeof measure.animate==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
       measure.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:210,easing:'ease-out'})
   }
-  for(const b of buttons)b.onclick=()=>{if(card.dataset.mode!==b.dataset.salesMode)change(b.dataset.salesMode,true)}
+  // Each half keeps its own trend color, including the inactive half.
+  for(const b of buttons){
+    b.dataset.salesTone=overviewTone(d,b.dataset.salesMode)
+    b.setAttribute('aria-label',salesModeLabel(d,b.dataset.salesMode))
+    b.onclick=()=>{if(card.dataset.mode!==b.dataset.salesMode)change(b.dataset.salesMode,true)}
+  }
   change(mode)
 }
 function dailyHeader(r,mode='irr'){
@@ -200,7 +210,7 @@ function dailyHeader(r,mode='irr'){
   return `<div class="dailySummary compact-summary">
     <div id="sales-switch-card" class="sales-switch-card" data-mode="${mode}" data-tone="${overviewTone(main,mode)}">
       <div class="sales-mode-switch" role="group" aria-label="نوع نمایش فروش"><span class="sales-switch-thumb" aria-hidden="true"></span>
-        <button type="button" data-sales-mode="qty" aria-pressed="${mode==='qty'}">فروش تعدادی</button><button type="button" data-sales-mode="irr" aria-pressed="${mode==='irr'}">فروش ریالی</button>
+        ${['qty','irr'].map(unit=>`<button type="button" data-sales-mode="${unit}" data-sales-tone="${overviewTone(main,unit)}" aria-pressed="${mode===unit}" aria-label="${salesModeLabel(main,unit)}">${unit==='qty'?'فروش تعدادی':'فروش ریالی'}</button>`).join('')}
       </div>
       <div class="switch-metric" aria-live="polite">${overviewPair(main,mode,mtd,r.reference)}</div>
     </div>

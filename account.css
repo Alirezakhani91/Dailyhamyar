@@ -488,3 +488,25 @@ body.auth-mode #view>.dashboard-home{display:none!important}
 /* Track and positive fill share the exact same left boundary; no decorative inset. */
 .switch-chart-fill{border-radius:0 5px 5px 0}
 .sales-switch-card button:focus-visible,.sales-switch-card summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Independent trends in both switch halves; the moving outline only marks selection. */
+.sales-switch-card[data-mode] .sales-mode-switch{gap:4px;padding:4px;background:#17232b44;border-color:#ffffff30}
+.sales-switch-card .sales-mode-switch button[data-sales-tone]{
+  color:#fff;border:1px solid #ffffff2e;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  background:linear-gradient(145deg,#546576,#354352);transition:filter .2s ease;
+}
+.sales-switch-card .sales-mode-switch button[data-sales-tone="gain"]{background:linear-gradient(145deg,#137749,#075337)}
+.sales-switch-card .sales-mode-switch button[data-sales-tone="decline"]{background:linear-gradient(145deg,#ad2049,#790c31)}
+.sales-switch-card .sales-mode-switch button[data-sales-tone="gain"]::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:6px solid #ccf9d9}
+.sales-switch-card .sales-mode-switch button[data-sales-tone="decline"]::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid #ffd1d9}
+.sales-switch-card .sales-mode-switch button[data-sales-tone][aria-pressed="true"]{filter:brightness(1.13);color:#fff}
+.sales-switch-card[data-mode] .sales-mode-switch .sales-switch-thumb{
+  z-index:2;pointer-events:none;background:transparent;border:2px solid #ffffffd9;
+  width:calc((100% - 12px)/2);left:4px;box-shadow:0 1px 5px #0005,inset 0 0 0 1px #ffffff20;
+  transform:translateX(calc(100% + 4px));transition:transform .28s cubic-bezier(.22,.85,.25,1);
+}
+.sales-switch-card[data-mode="qty"] .sales-mode-switch .sales-switch-thumb{transform:translateX(0)}
+@media(prefers-reduced-motion:reduce){
+  .sales-switch-card[data-mode] .sales-mode-switch .sales-switch-thumb,
+  .sales-switch-card .sales-mode-switch button[data-sales-tone]{transition:none}
+}

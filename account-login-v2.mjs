@@ -33,7 +33,7 @@ function authScreen(html){
 }
 function credentialForm(){
  const selected=pendingLink||savedLink;
- authScreen('<section class="auth-card"><div class="auth-brand"><img src="./192.png" width="56" height="56" alt=""><div><h2>ورود به همیار</h2><p>پنل عامل فرانچایز دیلی مارکت</p></div></div>'+
+ authScreen('<section class="auth-card"><div class="auth-brand"><img src="./192.png" width="56" height="56" alt=""><div><h2>ورود به دستیار فرانچایز</h2><p>پنل عامل فرانچایز دیلی مارکت</p></div></div>'+
   '<form id="login-form" novalidate><label for="store-code">نام کاربری / کد فروشگاه</label><input id="store-code" name="store" dir="ltr" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="F10002" required>'+
   '<label for="store-pin">رمز عبور</label><div class="pin-field"><input id="store-pin" name="pin" inputmode="numeric" dir="ltr" autocomplete="current-password" maxlength="6" type="password" placeholder="رمز شش‌رقمی" required><button type="button" class="pin-toggle" aria-label="نمایش رمز عبور" aria-pressed="false">نمایش</button></div>'+
   '<button class="auth-submit primary" type="submit">ورود به سامانه <span aria-hidden="true">←</span></button></form>'+
@@ -64,7 +64,7 @@ function credentialForm(){
  };
 }
 function lock(){
- locked=true;generation++;activeFetch?.abort();sessionLink=null;sessionKey=null;exit.hidden=true;view.replaceChildren();msg('');document.querySelector('.pilot-note').textContent='همیار · گزارش اختصاصی فروشگاه';
+ locked=true;generation++;activeFetch?.abort();sessionLink=null;sessionKey=null;exit.hidden=true;view.replaceChildren();msg('');document.querySelector('.pilot-note').textContent='دستیار فرانچایز · گزارش اختصاصی فروشگاه';
  credentialForm();
 }
 // Save only after successful authenticated decryption, in one transaction.
